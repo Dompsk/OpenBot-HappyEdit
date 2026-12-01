@@ -1,0 +1,7 @@
+.DS_Store
+OpenBotBar
+*.app/
+*.dSYM/
+*.o
+.build/
+ref_*.swift
