@@ -25,6 +25,184 @@ struct OpenBotSnapshot: Equatable {
   var lastRefreshed: Date = Date()
 }
 
+enum MainTab: String, CaseIterable, Identifiable {
+  case agents = "Agents"
+  case guide = "คู่มือใช้งาน"
+  var id: String { rawValue }
+}
+
+enum GuideSection: String, CaseIterable, Identifiable {
+  case team = "ทีม 22 ตัว"
+  case playbooks = "Playbooks"
+  case prompts = "Prompt"
+  case setup = "ตั้งค่า & กฎ"
+  var id: String { rawValue }
+}
+
+// MARK: - Built-in Guide Data
+
+struct GuideAgentItem: Identifiable {
+  let id: String
+  let name: String
+  let model: String
+  let role: String
+  init(_ name: String, _ model: String, _ role: String) {
+    self.id = name
+    self.name = name
+    self.model = model
+    self.role = role
+  }
+}
+
+struct GuideTeamGroup: Identifiable {
+  let id: String
+  let title: String
+  let badge: String
+  let dotColor: Color
+  let members: [GuideAgentItem]
+}
+
+struct GuidePlaybook: Identifiable {
+  let id: String
+  let title: String
+  let steps: [String]
+  let detail: String
+}
+
+struct GuidePromptTemplate: Identifiable {
+  let id: String
+  let title: String
+  let target: String
+  let prompt: String
+}
+
+enum OpenBotGuideData {
+  static let teamGroups: [GuideTeamGroup] = [
+    GuideTeamGroup(
+      id: "cmd",
+      title: "0. ศูนย์บัญชาการ",
+      badge: "สีม่วง",
+      dotColor: Color(red: 0.72, green: 0.52, blue: 1.0),
+      members: [
+        GuideAgentItem("Discord Orchestrator", "beam-free", "รับคำสั่งจาก Discord (HappyLand) / มือถือ และกระจายงานให้ทีม")
+      ]
+    ),
+    GuideTeamGroup(
+      id: "research",
+      title: "1. วิเคราะห์ วิจัย & ข่าวสาร",
+      badge: "สีน้ำเงิน",
+      dotColor: Color(red: 0.38, green: 0.68, blue: 1.0),
+      members: [
+        GuideAgentItem("OC-DeepHight", "deepseek-v4.1-flash (High)", "คิดหลายชั้น ออกแบบระบบ ไล่แก้บั๊กซับซ้อน โจทย์ตรรกะ"),
+        GuideAgentItem("OC-NemoUltra", "nemotron-3-ultra-550b", "โมเดล 550B วิจัยเจาะลึก สังเคราะห์เอกสารยาว เปรียบเทียบกลยุทธ์"),
+        GuideAgentItem("OC-Tidepool", "tidepool-alpha", "สำรวจเทรนด์ ค้นเว็บ เช็กคู่แข่ง/เครื่องมือใหม่"),
+        GuideAgentItem("OC-Particle1", "particle-1", "ย่อยข่าวหลายแหล่ง ทำ Daily Digest อ่านจบใน 1 นาที"),
+      ]
+    ),
+    GuideTeamGroup(
+      id: "dev",
+      title: "2. โค้ด ตรวจทาน & เครื่องมือ",
+      badge: "สีเขียว",
+      dotColor: Color(red: 0.34, green: 0.86, blue: 0.58),
+      members: [
+        GuideAgentItem("OC-BigPickle", "big-pickle", "วิศวกรหลัก เขียน/แก้โค้ด สร้าง Automation จัดการไฟล์/DB"),
+        GuideAgentItem("OC-MimoFlash", "mimo-v2.6-flash", "โค้ดสั้น สคริปต์ไว Prototype เร็วๆ Regex / SQL"),
+        GuideAgentItem("OC-Iceman", "iceman-free", "Code Review หาบั๊ก edge cases ความเสี่ยงและช่องโหว่"),
+        GuideAgentItem("OC-ScaleDownTool", "scaledown/toolcall", "เรียกใช้ Tools, MCP, API พารามิเตอร์ซับซ้อน"),
+        GuideAgentItem("OC-Flint40B", "flint-40b", "จัดโครงสร้าง JSON/CSV/Table เขียนคู่มือ SOP และเช็กลิสต์"),
+      ]
+    ),
+    GuideTeamGroup(
+      id: "content",
+      title: "3. คอนเทนต์ ภาษา & ครีเอทีฟ",
+      badge: "สีส้ม",
+      dotColor: Color(red: 1.0, green: 0.68, blue: 0.32),
+      members: [
+        GuideAgentItem("Gemi-NeonLow", "gemini-4-neon (AG)", "วางแผนโปรเจกต์ & คอนเทนต์ไทยระดับเผยแพร่ (เก็บไว้กับงานสำคัญ)"),
+        GuideAgentItem("OC-Gemma4-31B", "gemma-4-31b-it", "แปลไทย-อังกฤษ ขัดเกลาสำนวน เขียนอีเมล/บทความฟรี"),
+        GuideAgentItem("OC-Gemma4-26B", "gemma-4-26b-a4b", "ร่างคำตอบแชต/ลูกค้า สรุปบทความและข่าวสารไว"),
+        GuideAgentItem("OC-Ernie55", "ernie-5.5-flash", "แปลจีน-ไทย-อังกฤษ ค้นข้อมูลตลาด/สินค้าฝั่งเอเชีย"),
+        GuideAgentItem("OC-Seaglass", "seaglass-alpha", "ระดมสมอง ไอเดียแคมเปญ ตั้งชื่อ ร่างแคปชันหลายมุม"),
+      ]
+    ),
+    GuideTeamGroup(
+      id: "ops",
+      title: "4. ภาพ ปฏิบัติการ งานไว & สำรอง",
+      badge: "สีฟ้า/เทา",
+      dotColor: Color(red: 0.55, green: 0.84, blue: 0.96),
+      members: [
+        GuideAgentItem("OC-NemoSuperVL", "nemotron-3.5-super-vl", "อ่านภาพ สกรีนช็อต สลิป OCR กราฟ ตาราง ตรวจ UI/UX"),
+        GuideAgentItem("OC-NemoNanoOmni", "nemotron-3-nano-omni", "วิเคราะห์สื่อผสมมัลติโมดอล + คิดเหตุผล (สำรอง SuperVL)"),
+        GuideAgentItem("OC-BeamMedium", "beam-free", "ผู้ช่วยสารพัดประโยชน์ งานประจำวัน ค้นเว็บ/ใช้คอมฯ"),
+        GuideAgentItem("OC-NemoLightning", "nemotron-3.5-lightning", "รันงานด่วนหลายขั้น คัดแยก/จัดรูปแบบข้อมูลจำนวนมาก"),
+        GuideAgentItem("OC1-Hy4", "hy4-flash (None)", "ตอบไวสุด สรุปสั้น ค้นข้อมูลเบื้องต้น ตรวจคำผิด (QA)"),
+        GuideAgentItem("OC-LFM3-1.7B", "lfm-3-1.7b (None)", "โมเดลจิ๋วไวสุด ติดแท็ก แยกหมวด ดึงคีย์เวิร์ด"),
+        GuideAgentItem("OC-AutoFree", "openrouter/free", "ตัวสำรองอัตโนมัติ สลับโมเดลฟรีที่ว่างเมื่อติด Rate Limit"),
+      ]
+    ),
+  ]
+
+  static let playbooks: [GuidePlaybook] = [
+    GuidePlaybook(
+      id: "pb-a",
+      title: "Playbook A: พัฒนาโค้ด / ฟีเจอร์ใหม่ให้เป๊ะ",
+      steps: ["OC-DeepHight", "OC-BigPickle", "OC-Iceman", "OC-Flint40B"],
+      detail: "ออกแบบสเปกลง Shared/Transfers/ → เขียนโค้ดพร้อมทดสอบ → รีวิวหาบั๊ก/ความปลอดภัย → สรุปคู่มือ SOP"
+    ),
+    GuidePlaybook(
+      id: "pb-b",
+      title: "Playbook B: วิจัยตลาด / เทียบเครื่องมือเจาะลึก",
+      steps: ["OC-Tidepool", "OC-NemoUltra", "OC-Particle1"],
+      detail: "กวาดข้อมูลและลิงก์จากเว็บ → สังเคราะห์เปรียบเทียบ 550B → ย่อยสรุปผู้บริหารอ่านจบใน 1 นาที"
+    ),
+    GuidePlaybook(
+      id: "pb-c",
+      title: "Playbook C: คอนเทนต์ภาษาไทย (ประหยัดโควต้า)",
+      steps: ["OC-Seaglass", "OC-Gemma4-31B", "Gemi-NeonLow", "OC1-Hy4"],
+      detail: "ระดม 5 ไอเดีย → ร่างเนื้อหาฟรี → ขัดเกลาภาษาไทยระดับเผยแพร่ → ตรวจคำผิดและ QA ขั้นสุดท้าย"
+    ),
+    GuidePlaybook(
+      id: "pb-d",
+      title: "Playbook D: แกะสลิป / ภาพลงฐานข้อมูล",
+      steps: ["OC-NemoSuperVL", "OC-Flint40B", "OC-BigPickle"],
+      detail: "อ่านภาพ/OCR ถอดข้อมูล → จัดรูป JSON/CSV มาตรฐาน → เขียนสคริปต์นำเข้า SQLite / Sheets"
+    ),
+  ]
+
+  static let prompts: [GuidePromptTemplate] = [
+    GuidePromptTemplate(
+      id: "p1",
+      title: "1. สั่งผ่าน Discord Orchestrator (จ่ายงานอัตโนมัติ)",
+      target: "Discord / HappyLand",
+      prompt: "@OpenBot ช่วยทำวิจัยเปรียบเทียบเครื่องมือทำวิดีโอ AI 5 ตัวล่าสุด โดยให้ OC-Tidepool เก็บข้อมูลก่อน แล้วให้ OC-NemoUltra สรุปเป็นตารางเปรียบเทียบราคาและจุดเด่น สุดท้ายสรุปสั้นๆ ส่งกลับมาที่นี่"
+    ),
+    GuidePromptTemplate(
+      id: "p2",
+      title: "2. สั่งออกแบบสเปกลง Transfers (ส่งต่อเป็นทอด)",
+      target: "ห้อง OC-DeepHight",
+      prompt: "ช่วยออกแบบระบบแจ้งเตือนลูกค้าทาง LINE/Discord แบบละเอียด แล้วบันทึกแผนไว้ที่ /Users/dompsk/OpenBot/Shared/Transfers/2026-12-02_notify-spec.md"
+    ),
+    GuidePromptTemplate(
+      id: "p3",
+      title: "3. สั่งเขียนโค้ดต่อจากไฟล์สเปก",
+      target: "ห้อง OC-BigPickle",
+      prompt: "อ่านไฟล์ /Users/dompsk/OpenBot/Shared/Transfers/2026-12-02_notify-spec.md แล้วเขียนโค้ดตามแผนนั้นให้ครบ พร้อมทดสอบรัน"
+    ),
+    GuidePromptTemplate(
+      id: "p4",
+      title: "4. สั่ง Code Review หาบั๊ก & ช่องโหว่",
+      target: "ห้อง OC-Iceman",
+      prompt: "ช่วยทำ Code Review โค้ดที่ OC-BigPickle เพิ่งเขียน เช็กเรื่อง error handling, security และ edge cases แล้วลิสต์จุดที่ต้องแก้เรียงตามความรุนแรง"
+    ),
+    GuidePromptTemplate(
+      id: "p5",
+      title: "5. ย้ายงานต่อเมื่อตัวหลักติด Rate Limit",
+      target: "ห้อง OC-AutoFree",
+      prompt: "ทำงานต่อจากไฟล์ /Users/dompsk/OpenBot/Shared/Transfers/2026-12-02_draft.md โดยช่วยสรุปส่วนที่เหลือให้จบ"
+    ),
+  ]
+}
+
 // MARK: - Store (Read-Only SQLite + Dropdown Animation State)
 
 @MainActor
@@ -38,6 +216,11 @@ final class OpenBotStore: ObservableObject {
   @Published var menuDropdownPinned = false
   @Published var menuAnchorWidth: CGFloat = 96
   @Published var hoveredAgentId: String? = nil
+
+  // Navigation & Compact State
+  @Published var selectedTab: MainTab = .agents
+  @Published var selectedGuideSection: GuideSection = .team
+  @Published var copiedPromptId: String? = nil
   @Published var isCompact: Bool = UserDefaults.standard.bool(forKey: "openbotbar.isCompact") {
     didSet {
       UserDefaults.standard.set(isCompact, forKey: "openbotbar.isCompact")
@@ -52,6 +235,21 @@ final class OpenBotStore: ObservableObject {
     let home = FileManager.default.homeDirectoryForCurrentUser.path
     self.supportDir = "\(home)/Library/Application Support/OpenBot"
     refresh()
+  }
+
+  func copyPrompt(_ item: GuidePromptTemplate) {
+    let pb = NSPasteboard.general
+    pb.clearContents()
+    pb.setString(item.prompt, forType: .string)
+    withAnimation(.spring(response: 0.25, dampingFraction: 0.78)) {
+      copiedPromptId = item.id
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self] in
+      guard let self, self.copiedPromptId == item.id else { return }
+      withAnimation(.easeOut(duration: 0.2)) {
+        self.copiedPromptId = nil
+      }
+    }
   }
 
   func refresh() {
@@ -193,6 +391,10 @@ func openOpenBotApp() {
   NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
 }
 
+func openPathInFinder(_ path: String) {
+  NSWorkspace.shared.open(URL(fileURLWithPath: path))
+}
+
 // MARK: - OCQuota Shared Visual Primitives
 
 struct GlassBackground: NSViewRepresentable {
@@ -226,8 +428,6 @@ struct BouncyButtonStyle: ButtonStyle {
   }
 }
 
-/// Iconic boring.notch / OCQuota drop silhouette: flat top flush with the menu bar,
-/// concave top ears curving smoothly into the menu bar, rounded bottom corners.
 struct DropNotchShape: Shape {
   var topEarRadius: CGFloat
   var bottomCornerRadius: CGFloat
@@ -270,8 +470,6 @@ struct DropNotchShape: Shape {
   }
 }
 
-// MARK: - Pulse Dot (Subtle Monochrome Live Pulse)
-
 struct PulsingDot: View {
   var color: Color
   var active: Bool
@@ -294,12 +492,10 @@ struct PulsingDot: View {
   }
 }
 
-// MARK: - Agent Row Card (Hover Reactive)
+// MARK: - Agent Row Card
 
 struct AgentGlassRow: View {
   let agent: OpenBotAgent
-  let index: Int
-  let revealed: Bool
   let isHovered: Bool
   let onHoverChanged: (Bool) -> Void
   let onTap: () -> Void
@@ -321,8 +517,10 @@ struct AgentGlassRow: View {
           Spacer(minLength: 6)
 
           Text(agent.model)
-            .font(.system(size: 10, weight: .medium, design: .monospaced))
+            .font(.system(size: 9.5, weight: .medium, design: .monospaced))
             .foregroundStyle(Color.white.opacity(0.75))
+            .lineLimit(1)
+            .truncationMode(.middle)
             .padding(.horizontal, 7)
             .padding(.vertical, 2.5)
             .background(
@@ -386,12 +584,6 @@ struct AgentGlassRow: View {
     .onHover { hovering in
       onHoverChanged(hovering)
     }
-    .opacity(revealed ? 1 : 0)
-    .offset(y: revealed ? 0 : 6)
-    .animation(
-      .spring(response: 0.36, dampingFraction: 0.80).delay(revealed ? Double(index) * 0.035 : 0),
-      value: revealed
-    )
   }
 }
 
@@ -410,14 +602,22 @@ struct OpenBotPopoverContentView: View {
     let isCompactNow = store.isCompact
     VStack(alignment: .leading, spacing: isCompactNow ? 9 : 10) {
       headerSection
-      summaryCard
 
       if isCompactNow {
-        compactAgentsBar
+        summaryCard
+        compactActionBar
           .transition(.opacity.combined(with: .move(edge: .top)))
       } else {
-        agentsSection
-          .transition(.opacity.combined(with: .move(edge: .top)))
+        glassTabPicker
+
+        if store.selectedTab == .agents {
+          summaryCard
+          agentsScrollSection
+            .transition(.opacity)
+        } else {
+          guideSection
+            .transition(.opacity)
+        }
       }
 
       Divider()
@@ -425,51 +625,13 @@ struct OpenBotPopoverContentView: View {
       footerSection
     }
     .padding(isCompactNow ? 12 : 14)
-    .frame(width: isCompactNow ? 328 : 360)
-  }
-
-  private var compactAgentsBar: some View {
-    let working = snap.agents.filter(\.isWorking).count
-    return HStack(spacing: 8) {
-      HStack(spacing: 5) {
-        ForEach(snap.agents.prefix(5)) { agent in
-          Circle()
-            .fill(agent.isWorking ? Color.white : Color.white.opacity(0.42))
-            .frame(width: 5.5, height: 5.5)
-        }
-        Text(working > 0 ? "ทำงานอยู่ \(working) ตัว" : "สแตนด์บายทุกตัว")
-          .font(.system(size: 10.5, weight: .medium, design: .rounded))
-          .foregroundStyle(.secondary)
-          .lineLimit(1)
-      }
-
-      Spacer(minLength: 4)
-
-      Button {
-        store.onCompactToggled?(false)
-      } label: {
-        HStack(spacing: 4) {
-          Text("ดู Agents (\(snap.agents.count))")
-            .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-          Image(systemName: "chevron.down")
-            .font(.system(size: 8.5, weight: .bold))
-        }
-        .foregroundStyle(Color.white.opacity(0.86))
-        .padding(.horizontal, 9)
-        .padding(.vertical, 3.5)
-        .background(glassPillBackground)
-      }
-      .buttonStyle(BouncyButtonStyle())
-      .focusEffectDisabled()
-      .help("ขยายดูรายชื่อ Agent ทั้งหมด")
-    }
-    .padding(.horizontal, 2)
+    .frame(width: isCompactNow ? 332 : 388)
   }
 
   // MARK: Header
 
   private var headerSection: some View {
-    HStack(alignment: .center, spacing: 7) {
+    HStack(alignment: .center, spacing: 6) {
       Text("OpenBot")
         .font(.system(size: 14.5, weight: .bold, design: .rounded))
         .foregroundStyle(Color.white.opacity(0.95))
@@ -488,9 +650,35 @@ struct OpenBotPopoverContentView: View {
       }
 
       Text("• \(formatClock(snap.lastRefreshed))")
-        .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+        .font(.system(size: 10, weight: .medium, design: .monospaced))
         .foregroundStyle(Color.white.opacity(0.45))
 
+      // Guide quick button
+      Button {
+        if store.isCompact {
+          store.selectedTab = .guide
+          store.onCompactToggled?(false)
+        } else {
+          withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
+            store.selectedTab = (store.selectedTab == .guide) ? .agents : .guide
+          }
+        }
+      } label: {
+        Image(systemName: store.selectedTab == .guide && !store.isCompact ? "book.fill" : "book.closed")
+          .font(.system(size: 10, weight: .semibold))
+          .foregroundStyle(
+            store.selectedTab == .guide && !store.isCompact
+              ? Color.white
+              : Color.white.opacity(0.78)
+          )
+          .frame(width: 24, height: 24)
+          .background(glassCircleBackground(active: store.selectedTab == .guide && !store.isCompact))
+      }
+      .buttonStyle(BouncyButtonStyle())
+      .focusEffectDisabled()
+      .help("เปิด/ปิด คู่มือใช้งาน OpenBot")
+
+      // Compact / Expand toggle
       Button {
         store.onCompactToggled?(!store.isCompact)
       } label: {
@@ -498,17 +686,18 @@ struct OpenBotPopoverContentView: View {
           .font(.system(size: 9.5, weight: .semibold))
           .foregroundStyle(Color.white.opacity(0.78))
           .frame(width: 24, height: 24)
-          .background(glassCircleBackground)
+          .background(glassCircleBackground(active: false))
       }
       .buttonStyle(BouncyButtonStyle())
       .focusEffectDisabled()
       .help(store.isCompact ? "ขยายเป็นโหมดเต็ม" : "ย่อเป็นโหมดกะทัดรัด")
 
+      // Refresh
       Button {
         store.refresh()
       } label: {
         Image(systemName: "arrow.clockwise")
-          .font(.system(size: 10.5, weight: .semibold))
+          .font(.system(size: 10, weight: .semibold))
           .foregroundStyle(Color.white.opacity(0.78))
           .rotationEffect(.degrees(store.isRefreshing ? 360 : 0))
           .animation(
@@ -518,22 +707,11 @@ struct OpenBotPopoverContentView: View {
             value: store.isRefreshing
           )
           .frame(width: 24, height: 24)
-          .background(glassCircleBackground)
+          .background(glassCircleBackground(active: false))
       }
       .buttonStyle(BouncyButtonStyle())
       .focusEffectDisabled()
       .help("รีเฟรชข้อมูล")
-
-      Button(action: onOpenApp) {
-        Image(systemName: "arrow.up.forward.app")
-          .font(.system(size: 10.5, weight: .semibold))
-          .foregroundStyle(Color.white.opacity(0.78))
-          .frame(width: 24, height: 24)
-          .background(glassCircleBackground)
-      }
-      .buttonStyle(BouncyButtonStyle())
-      .focusEffectDisabled()
-      .help("เปิดแอป OpenBot")
     }
   }
 
@@ -553,7 +731,118 @@ struct OpenBotPopoverContentView: View {
     .background(color.opacity(0.14), in: Capsule())
   }
 
-  // MARK: Summary Card (Matches OCQuota Hero Card)
+  // MARK: OCQuota-Style Glass Tab Picker
+
+  private var glassTabPicker: some View {
+    HStack(spacing: 4) {
+      ForEach(MainTab.allCases) { tab in
+        let isSelected = store.selectedTab == tab
+        let label = tab == .agents ? "Agents (\(snap.agents.count))" : tab.rawValue
+        Button {
+          withAnimation(.spring(response: 0.28, dampingFraction: 0.76)) {
+            store.selectedTab = tab
+          }
+        } label: {
+          HStack(spacing: 5) {
+            Image(systemName: tab == .agents ? "person.3" : "book.closed")
+              .font(.system(size: 10, weight: .semibold))
+            Text(label)
+              .font(.system(size: 11.5, weight: isSelected ? .semibold : .medium, design: .rounded))
+          }
+          .foregroundStyle(isSelected ? .white : .secondary)
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 6)
+          .background(
+            Group {
+              if isSelected {
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                  .fill(
+                    LinearGradient(
+                      colors: [Color.white.opacity(0.20), Color.white.opacity(0.09)],
+                      startPoint: .top,
+                      endPoint: .bottom
+                    )
+                  )
+                  .overlay(
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                      .strokeBorder(Color.white.opacity(0.24), lineWidth: 0.75)
+                  )
+                  .shadow(color: Color.black.opacity(0.22), radius: 4, x: 0, y: 2)
+              }
+            }
+          )
+        }
+        .buttonStyle(BouncyButtonStyle(pressedScale: 0.96))
+        .focusEffectDisabled()
+      }
+    }
+    .padding(3)
+    .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    .overlay(
+      RoundedRectangle(cornerRadius: 12, style: .continuous)
+        .strokeBorder(Color.white.opacity(0.11), lineWidth: 0.75)
+    )
+  }
+
+  // MARK: Compact Action Strip
+
+  private var compactActionBar: some View {
+    let working = snap.agents.filter(\.isWorking).count
+    return HStack(spacing: 6) {
+      HStack(spacing: 4.5) {
+        ForEach(snap.agents.prefix(5)) { agent in
+          Circle()
+            .fill(agent.isWorking ? Color.white : Color.white.opacity(0.42))
+            .frame(width: 5, height: 5)
+        }
+        Text(working > 0 ? "ทำงาน \(working) ตัว" : "สแตนด์บาย")
+          .font(.system(size: 10.5, weight: .medium, design: .rounded))
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+      }
+
+      Spacer(minLength: 4)
+
+      Button {
+        store.selectedTab = .guide
+        store.onCompactToggled?(false)
+      } label: {
+        HStack(spacing: 3.5) {
+          Image(systemName: "book.closed")
+            .font(.system(size: 9, weight: .semibold))
+          Text("คู่มือ")
+            .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+        }
+        .foregroundStyle(Color.white.opacity(0.86))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3.5)
+        .background(glassPillBackground)
+      }
+      .buttonStyle(BouncyButtonStyle())
+      .focusEffectDisabled()
+
+      Button {
+        store.selectedTab = .agents
+        store.onCompactToggled?(false)
+      } label: {
+        HStack(spacing: 3.5) {
+          Text("Agents (\(snap.agents.count))")
+            .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+          Image(systemName: "chevron.down")
+            .font(.system(size: 8, weight: .bold))
+        }
+        .foregroundStyle(Color.white.opacity(0.86))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3.5)
+        .background(glassPillBackground)
+      }
+      .buttonStyle(BouncyButtonStyle())
+      .focusEffectDisabled()
+    }
+    .padding(.horizontal, 2)
+  }
+
+  // MARK: Summary Card
 
   private var summaryCard: some View {
     let activeCount = snap.agents.filter(\.isWorking).count
@@ -594,7 +883,6 @@ struct OpenBotPopoverContentView: View {
         }
       }
 
-      // Monochrome Glass Progress Track
       GeometryReader { geo in
         ZStack(alignment: .leading) {
           Capsule()
@@ -637,32 +925,337 @@ struct OpenBotPopoverContentView: View {
     .background(glassSurfaceBackground(cornerRadius: 14))
   }
 
-  // MARK: Agents List
+  // MARK: Scrollable Agents List (handles 22+ agents smoothly)
 
-  private var agentsSection: some View {
-    VStack(spacing: 6.5) {
-      ForEach(Array(snap.agents.enumerated()), id: \.element.id) { idx, agent in
-        AgentGlassRow(
-          agent: agent,
-          index: idx,
-          revealed: store.menuContentRevealed,
-          isHovered: store.hoveredAgentId == agent.id,
-          onHoverChanged: { hovering in
-            withAnimation(.easeOut(duration: 0.16)) {
-              if hovering {
-                store.hoveredAgentId = agent.id
-              } else if store.hoveredAgentId == agent.id {
-                store.hoveredAgentId = nil
+  private var agentsScrollSection: some View {
+    ScrollView(.vertical, showsIndicators: false) {
+      VStack(spacing: 6.5) {
+        ForEach(snap.agents) { agent in
+          AgentGlassRow(
+            agent: agent,
+            isHovered: store.hoveredAgentId == agent.id,
+            onHoverChanged: { hovering in
+              withAnimation(.easeOut(duration: 0.16)) {
+                if hovering {
+                  store.hoveredAgentId = agent.id
+                } else if store.hoveredAgentId == agent.id {
+                  store.hoveredAgentId = nil
+                }
+              }
+            },
+            onTap: onOpenApp
+          )
+        }
+      }
+      .padding(.vertical, 1)
+    }
+    .frame(height: 292)
+  }
+
+  // MARK: Interactive Guide Section
+
+  private var guideSection: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      // Sub-section selector pills
+      HStack(spacing: 5) {
+        ForEach(GuideSection.allCases) { sec in
+          let active = store.selectedGuideSection == sec
+          Button {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
+              store.selectedGuideSection = sec
+            }
+          } label: {
+            Text(sec.rawValue)
+              .font(.system(size: 10.5, weight: active ? .semibold : .medium, design: .rounded))
+              .foregroundStyle(active ? Color.white : Color.white.opacity(0.58))
+              .frame(maxWidth: .infinity)
+              .padding(.vertical, 5)
+              .background(
+                Capsule()
+                  .fill(active ? Color.white.opacity(0.16) : Color.white.opacity(0.05))
+              )
+              .overlay(
+                Capsule()
+                  .strokeBorder(Color.white.opacity(active ? 0.26 : 0.09), lineWidth: 0.7)
+              )
+          }
+          .buttonStyle(BouncyButtonStyle(pressedScale: 0.95))
+          .focusEffectDisabled()
+        }
+      }
+
+      ScrollView(.vertical, showsIndicators: false) {
+        VStack(alignment: .leading, spacing: 9) {
+          switch store.selectedGuideSection {
+          case .team:
+            guideTeamView
+          case .playbooks:
+            guidePlaybooksView
+          case .prompts:
+            guidePromptsView
+          case .setup:
+            guideSetupView
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 2)
+      }
+      .frame(height: 382)
+    }
+  }
+
+  // Guide Tab 1: 22-Agent Roster
+  private var guideTeamView: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      ForEach(OpenBotGuideData.teamGroups) { group in
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) {
+            Circle()
+              .fill(group.dotColor)
+              .frame(width: 7, height: 7)
+            Text(group.title)
+              .font(.system(size: 11.5, weight: .bold, design: .rounded))
+              .foregroundStyle(Color.white.opacity(0.94))
+            Spacer()
+            Text(group.badge)
+              .font(.system(size: 9.5, weight: .medium, design: .rounded))
+              .foregroundStyle(group.dotColor)
+              .padding(.horizontal, 6)
+              .padding(.vertical, 2)
+              .background(group.dotColor.opacity(0.14), in: Capsule())
+          }
+
+          VStack(alignment: .leading, spacing: 5) {
+            ForEach(group.members) { m in
+              VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 5) {
+                  Text(m.name)
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.92))
+                  Spacer(minLength: 4)
+                  Text(m.model)
+                    .font(.system(size: 9, design: .monospaced))
+                    .foregroundStyle(Color.white.opacity(0.50))
+                    .lineLimit(1)
+                }
+                Text(m.role)
+                  .font(.system(size: 10.5, design: .rounded))
+                  .foregroundStyle(Color.white.opacity(0.62))
+                  .fixedSize(horizontal: false, vertical: true)
+              }
+              .padding(.vertical, 3)
+              if m.id != group.members.last?.id {
+                Divider().overlay(Color.white.opacity(0.06))
               }
             }
-          },
-          onTap: onOpenApp
-        )
+          }
+        }
+        .padding(10)
+        .background(glassSurfaceBackground(cornerRadius: 12))
       }
     }
   }
 
-  // MARK: Footer (Exact OCQuota Pill Buttons)
+  // Guide Tab 2: Multi-Agent Playbooks
+  private var guidePlaybooksView: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text("แบ่งงานตามความถนัด แล้วส่งต่อไฟล์ผ่าน Shared/Transfers/ ตั้งชื่อเป็น YYYY-MM-DD_ชื่องาน.md")
+        .font(.system(size: 10.5, design: .rounded))
+        .foregroundStyle(Color.white.opacity(0.65))
+        .padding(.horizontal, 2)
+
+      ForEach(OpenBotGuideData.playbooks) { pb in
+        VStack(alignment: .leading, spacing: 7) {
+          Text(pb.title)
+            .font(.system(size: 11.5, weight: .bold, design: .rounded))
+            .foregroundStyle(Color.white.opacity(0.94))
+
+          // Flow chips
+          HStack(spacing: 4) {
+            ForEach(Array(pb.steps.enumerated()), id: \.offset) { idx, step in
+              Text(step.replacingOccurrences(of: "OC-", with: ""))
+                .font(.system(size: 9.5, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.90))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .lineLimit(1)
+              if idx < pb.steps.count - 1 {
+                Image(systemName: "arrow.right")
+                  .font(.system(size: 8, weight: .bold))
+                  .foregroundStyle(Color.white.opacity(0.45))
+              }
+            }
+          }
+
+          Text(pb.detail)
+            .font(.system(size: 10.5, design: .rounded))
+            .foregroundStyle(Color.white.opacity(0.62))
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(glassSurfaceBackground(cornerRadius: 12))
+      }
+    }
+  }
+
+  // Guide Tab 3: Copyable Prompt Templates
+  private var guidePromptsView: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      ForEach(OpenBotGuideData.prompts) { item in
+        let isCopied = store.copiedPromptId == item.id
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 1) {
+              Text(item.title)
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.94))
+              Text(item.target)
+                .font(.system(size: 9.5, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.48))
+            }
+            Spacer()
+            Button {
+              store.copyPrompt(item)
+            } label: {
+              HStack(spacing: 3) {
+                Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
+                  .font(.system(size: 9, weight: .semibold))
+                Text(isCopied ? "คัดลอกแล้ว" : "คัดลอก")
+                  .font(.system(size: 10, weight: .semibold, design: .rounded))
+              }
+              .foregroundStyle(isCopied ? Color.white : Color.white.opacity(0.85))
+              .padding(.horizontal, 8)
+              .padding(.vertical, 4)
+              .background(
+                Capsule().fill(isCopied ? Color.white.opacity(0.24) : Color.white.opacity(0.09))
+              )
+              .overlay(
+                Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.7)
+              )
+            }
+            .buttonStyle(BouncyButtonStyle())
+            .focusEffectDisabled()
+          }
+
+          Text(item.prompt)
+            .font(.system(size: 10.5, design: .rounded))
+            .foregroundStyle(Color.white.opacity(0.74))
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.black.opacity(0.32), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
+        .padding(10)
+        .background(glassSurfaceBackground(cornerRadius: 12))
+      }
+    }
+  }
+
+  // Guide Tab 4: Structure, Settings, Quota Tip & Safety Rules
+  private var guideSetupView: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      // Quick Folder Actions
+      VStack(alignment: .leading, spacing: 6) {
+        Text("โฟลเดอร์สำคัญ (กดเปิดได้เลย)")
+          .font(.system(size: 11.5, weight: .bold, design: .rounded))
+          .foregroundStyle(Color.white.opacity(0.94))
+
+        HStack(spacing: 6) {
+          Button {
+            openPathInFinder("/Users/dompsk/OpenBot/Shared/Transfers")
+          } label: {
+            Label("Transfers/", systemImage: "folder")
+              .font(.system(size: 10.5, weight: .medium, design: .rounded))
+              .foregroundStyle(Color.white.opacity(0.9))
+              .padding(.horizontal, 9)
+              .padding(.vertical, 5)
+              .background(glassPillBackground)
+          }
+          .buttonStyle(BouncyButtonStyle())
+          .focusEffectDisabled()
+
+          Button {
+            openPathInFinder("/Users/dompsk/OpenBot/Shared")
+          } label: {
+            Label("Shared/", systemImage: "folder.badge.gearshape")
+              .font(.system(size: 10.5, weight: .medium, design: .rounded))
+              .foregroundStyle(Color.white.opacity(0.9))
+              .padding(.horizontal, 9)
+              .padding(.vertical, 5)
+              .background(glassPillBackground)
+          }
+          .buttonStyle(BouncyButtonStyle())
+          .focusEffectDisabled()
+
+          Button {
+            openPathInFinder("/Users/dompsk/OpenBot/Shared/OPENBOT_GUIDE.md")
+          } label: {
+            Label("ไฟล์เต็ม .md", systemImage: "doc.text")
+              .font(.system(size: 10.5, weight: .medium, design: .rounded))
+              .foregroundStyle(Color.white.opacity(0.9))
+              .padding(.horizontal, 9)
+              .padding(.vertical, 5)
+              .background(glassPillBackground)
+          }
+          .buttonStyle(BouncyButtonStyle())
+          .focusEffectDisabled()
+        }
+      }
+      .padding(10)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(glassSurfaceBackground(cornerRadius: 12))
+
+      // Quota & Settings Tips
+      VStack(alignment: .leading, spacing: 5) {
+        Text("ทิปบริหารโควต้า & ตั้งค่าสำคัญ")
+          .font(.system(size: 11.5, weight: .bold, design: .rounded))
+          .foregroundStyle(Color.white.opacity(0.94))
+        guideBullet("ใช้กลุ่ม OC-* (ฟรี 100%) ร่างงาน/โค้ดให้เสร็จ 80–90% แล้วค่อยให้ Gemi-NeonLow ขัดเกลา")
+        guideBullet("Backup models: ตั้งเป็น openrouter/free หรือ beam-free กันสะดุดตอนติด Rate Limit")
+        guideBullet("Title & Description: สำคัญมาก เพราะ Discord Orchestrator ใช้อ่านตอนจ่ายงาน")
+        guideBullet("MCP Servers: เพิ่มใน Settings → MCP (filesystem, fetch, playwright, context7, Composio)")
+        guideBullet("Routines: ตั้ง 08:00 ให้ Particle1+Tidepool สรุปข่าว, ศุกร์ 18:00 ให้ Flint40B สรุปงาน")
+      }
+      .padding(10)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(glassSurfaceBackground(cornerRadius: 12))
+
+      // Safety Rules
+      VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 5) {
+          Image(systemName: "shield.lefthalf.filled")
+            .font(.system(size: 10.5))
+            .foregroundStyle(alertCoral)
+          Text("กฎความปลอดภัย & การดูแลรักษา")
+            .font(.system(size: 11.5, weight: .bold, design: .rounded))
+            .foregroundStyle(Color.white.opacity(0.94))
+        }
+        guideBullet("ห้ามแก้ openbot.db ขณะแอป OpenBot เปิดอยู่ (ปิดแอปและสำรอง .bak ก่อนเสมอ)")
+        guideBullet("ห้ามใส่ API Key / รหัสผ่านลงในแชตหรือ AGENTS.md")
+        guideBullet("เคลียร์ Transfers/ เดือนละครั้ง ย้ายไฟล์เก่าเข้า Transfers/Archive/")
+        guideBullet("สำรองข้อมูลสำคัญ 2 จุด: ~/OpenBot/ และ Application Support/OpenBot/openbot.db")
+      }
+      .padding(10)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(glassSurfaceBackground(cornerRadius: 12))
+    }
+  }
+
+  private func guideBullet(_ text: String) -> some View {
+    HStack(alignment: .top, spacing: 6) {
+      Text("•")
+        .font(.system(size: 10.5, weight: .bold))
+        .foregroundStyle(Color.white.opacity(0.45))
+      Text(text)
+        .font(.system(size: 10.5, design: .rounded))
+        .foregroundStyle(Color.white.opacity(0.70))
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+
+  // MARK: Footer
 
   private var footerSection: some View {
     HStack(spacing: 6) {
@@ -722,7 +1315,7 @@ struct OpenBotPopoverContentView: View {
     }
   }
 
-  // MARK: Glass Surfaces (Exact OCQuota BlackGlass Tokens)
+  // MARK: Glass Surfaces
 
   private var glassPillBackground: some View {
     Capsule()
@@ -739,18 +1332,20 @@ struct OpenBotPopoverContentView: View {
       )
   }
 
-  private var glassCircleBackground: some View {
+  private func glassCircleBackground(active: Bool) -> some View {
     Circle()
       .fill(
         LinearGradient(
-          colors: [Color.white.opacity(0.09), Color.white.opacity(0.04)],
+          colors: active
+            ? [Color.white.opacity(0.22), Color.white.opacity(0.10)]
+            : [Color.white.opacity(0.09), Color.white.opacity(0.04)],
           startPoint: .top,
           endPoint: .bottom
         )
       )
       .overlay(
         Circle()
-          .strokeBorder(Color.white.opacity(0.13), lineWidth: 0.75)
+          .strokeBorder(Color.white.opacity(active ? 0.28 : 0.13), lineWidth: 0.75)
       )
   }
 
@@ -777,7 +1372,7 @@ struct OpenBotPopoverContentView: View {
   }
 }
 
-// MARK: - DropNotch Liquid Wrapper (Exact OCQuota Animation Architecture)
+// MARK: - DropNotch Liquid Wrapper
 
 struct OpenBotDropdownWrapperView: View {
   @ObservedObject var store: OpenBotStore
@@ -797,7 +1392,7 @@ struct OpenBotDropdownWrapperView: View {
     let botOpen: CGFloat = 22
     let botClosed: CGFloat = 10
 
-    let openContentWidth: CGFloat = isCompactNow ? 328 : 360
+    let openContentWidth: CGFloat = isCompactNow ? 332 : 388
     let openShellWidth: CGFloat = openContentWidth + earOpen * 2
     let closedShellWidth: CGFloat = max(116, store.menuAnchorWidth)
     let targetHeight: CGFloat = isCompactNow ? compactHeight : expandedHeight
@@ -809,10 +1404,8 @@ struct OpenBotDropdownWrapperView: View {
 
     VStack(spacing: 0) {
       ZStack(alignment: .top) {
-        // 1. Frosted Glass base
         GlassBackground(material: .hudWindow)
 
-        // 2. Monochrome Obsidian Black Glass fill (exact OCQuota BlackGlass)
         LinearGradient(
           colors: [
             Color.black.opacity(0.92),
@@ -823,7 +1416,6 @@ struct OpenBotDropdownWrapperView: View {
         )
         .allowsHitTesting(false)
 
-        // Subtle top glass rim reflection
         LinearGradient(
           colors: [
             Color.white.opacity(0.07),
@@ -834,7 +1426,6 @@ struct OpenBotDropdownWrapperView: View {
         )
         .allowsHitTesting(false)
 
-        // 3. Inner UI Content (fades, unblurs, scales & glides in as shell unfolds)
         OpenBotPopoverContentView(
           store: store,
           onOpenApp: onOpenApp,
@@ -884,7 +1475,7 @@ struct OpenBotDropdownWrapperView: View {
   }
 }
 
-// MARK: - AppKit Window & Hover Tracking (Exact OCQuota Pattern)
+// MARK: - AppKit Window & Hover Tracking
 
 final class KeyablePanel: NSPanel {
   override var canBecomeKey: Bool { true }
@@ -970,20 +1561,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var openAnimWorkItem: DispatchWorkItem?
   private var contentRevealWorkItem: DispatchWorkItem?
   private var hidePanelWorkItem: DispatchWorkItem?
+  private var resizeWorkItem: DispatchWorkItem?
   private var refreshTimer: Timer?
   private var globalClickMonitor: Any?
   private var localKeyMonitor: Any?
 
-  // Extra width/height padding so DropNotch drop shadow never clips
-  private let panelWidth: CGFloat = 434
-  private var resizeWorkItem: DispatchWorkItem?
-
-  private var expandedContentHeight: CGFloat {
-    let count = max(1, store.snapshot.agents.count)
-    // Header(28) + Summary(112) + Agents(count * 57) + Divider(12) + Footer(30) + Padding(56)
-    return min(580, CGFloat(228 + count * 57))
-  }
-
+  private let panelWidth: CGFloat = 452
+  private let expandedContentHeight: CGFloat = 548
   private let compactContentHeight: CGFloat = 248
 
   private var currentPanelHeight: CGFloat {
@@ -998,10 +1582,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     store.onSnapshotUpdated = { [weak self] in
       self?.updateStatusButtonDisplay()
-      if let self, let panel = self.dropdownPanel, panel.isVisible {
-        self.updateWrapperHeight()
-        self.positionDropdown(panel)
-      }
     }
 
     store.onCompactToggled = { [weak self] newCompact in
@@ -1093,7 +1673,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private func setCompactMode(_ compact: Bool) {
     resizeWorkItem?.cancel()
     if !compact {
-      // Expanding: enlarge panel container first so spring unfurl never clips
       if let panel = dropdownPanel {
         positionDropdown(panel, heightOverride: expandedContentHeight + 36)
       }
@@ -1101,7 +1680,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.isCompact = false
       }
     } else {
-      // Collapsing: spring UI smaller first, then shrink panel frame after animation settles
       withAnimation(.spring(response: 0.34, dampingFraction: 0.76)) {
         store.isCompact = true
       }
@@ -1133,13 +1711,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     )
   }
 
-  private func updateWrapperHeight() {
-    hostingController?.rootView = makeWrapperView()
-  }
-
   private func ensurePanel() -> KeyablePanel {
     if let existing = dropdownPanel {
-      updateWrapperHeight()
       return existing
     }
 
@@ -1192,7 +1765,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let height = heightOverride ?? currentPanelHeight
     let rawX = buttonFrame.midX - panelWidth / 2
     let clampedX = max(visible.minX + 4, min(rawX, visible.maxX - panelWidth - 4))
-    // Flush right against the bottom edge of the macOS menu bar so DropNotch emerges directly out of it
     let topY = min(buttonFrame.minY + 1, visible.maxY + 1)
     let originY = topY - height
 
@@ -1223,7 +1795,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       return
     }
 
-    // Start collapsed before spring unfurl
     store.menuDropdownShown = false
     store.menuContentRevealed = false
     panel.orderFront(nil)
@@ -1232,7 +1803,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     panel.contentView?.layoutSubtreeIfNeeded()
 
-    // Stage 1 (+16ms): Liquid spring unfurl of the Obsidian Black Glass DropNotch
     let openWork = DispatchWorkItem { [weak self] in
       guard let self else { return }
       withAnimation(.spring(response: 0.44, dampingFraction: 0.74, blendDuration: 0.1)) {
@@ -1242,7 +1812,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     openAnimWorkItem = openWork
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.016, execute: openWork)
 
-    // Stage 2 (+85ms): Crisp unblur + glide-in of inner content
     let revealWork = DispatchWorkItem { [weak self] in
       guard let self, self.store.menuDropdownShown else { return }
       withAnimation(.spring(response: 0.36, dampingFraction: 0.80)) {
@@ -1260,7 +1829,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     hidePanelWorkItem?.cancel()
     removeOutsideClickMonitor()
 
-    // Stage 1: Blur/fade content while DropNotch smoothly retracts into the menu bar
     withAnimation(.easeIn(duration: 0.14)) {
       store.menuContentRevealed = false
     }
