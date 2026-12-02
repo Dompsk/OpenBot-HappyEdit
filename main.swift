@@ -32,7 +32,7 @@ enum MainTab: String, CaseIterable, Identifiable {
 }
 
 enum GuideSection: String, CaseIterable, Identifiable {
-  case team = "ทีม 22 ตัว"
+  case team = "ทีม 25 ตัว"
   case playbooks = "Playbooks"
   case prompts = "Prompt"
   case setup = "ตั้งค่า & กฎ"
@@ -110,6 +110,7 @@ enum OpenBotGuideData {
         GuideAgentItem("OC-Iceman", "iceman-free", "Code Review หาบั๊ก edge cases ความเสี่ยงและช่องโหว่"),
         GuideAgentItem("OC-ScaleDownTool", "scaledown/toolcall", "เรียกใช้ Tools, MCP, API พารามิเตอร์ซับซ้อน"),
         GuideAgentItem("OC-Flint40B", "flint-40b", "จัดโครงสร้าง JSON/CSV/Table เขียนคู่มือ SOP และเช็กลิสต์"),
+        GuideAgentItem("OC-MistralLarge", "mistral-large-latest", "โค้ด สคริปต์ Automation และเอกสารโควต้าสูง (Mistral Free)"),
       ]
     ),
     GuideTeamGroup(
@@ -123,6 +124,7 @@ enum OpenBotGuideData {
         GuideAgentItem("OC-Gemma4-26B", "gemma-4-26b-a4b", "ร่างคำตอบแชต/ลูกค้า สรุปบทความและข่าวสารไว"),
         GuideAgentItem("OC-Ernie55", "ernie-5.5-flash", "แปลจีน-ไทย-อังกฤษ ค้นข้อมูลตลาด/สินค้าฝั่งเอเชีย"),
         GuideAgentItem("OC-Seaglass", "seaglass-alpha", "ระดมสมอง ไอเดียแคมเปญ ตั้งชื่อ ร่างแคปชันหลายมุม"),
+        GuideAgentItem("OC-GoogleFlash", "gemini-flash-latest", "อ่านเอกสารยาว 1M+ & คอนเทนต์ไทยฟรี (Google AI Studio)"),
       ]
     ),
     GuideTeamGroup(
@@ -138,6 +140,7 @@ enum OpenBotGuideData {
         GuideAgentItem("OC1-Hy4", "hy4-flash (None)", "ตอบไวสุด สรุปสั้น ค้นข้อมูลเบื้องต้น ตรวจคำผิด (QA)"),
         GuideAgentItem("OC-LFM3-1.7B", "lfm-3-1.7b (None)", "โมเดลจิ๋วไวสุด ติดแท็ก แยกหมวด ดึงคีย์เวิร์ด"),
         GuideAgentItem("OC-AutoFree", "openrouter/free", "ตัวสำรองอัตโนมัติ สลับโมเดลฟรีที่ว่างเมื่อติด Rate Limit"),
+        GuideAgentItem("OC-GroqSpeed", "groq/gpt-oss-120b", "สายสปีดสูงสุดบน Groq LPU สำหรับรัน Workflow & ตอบด่วน"),
       ]
     ),
   ]
